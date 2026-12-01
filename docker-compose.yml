@@ -1,0 +1,67 @@
+# Aplicación de incidencias · IES Camp de Morvedre
+#   docker compose up -d --build
+# Web:      http://localhost:8080
+# Correos de prueba (Mailpit): http://localhost:8025
+
+name: incidencias
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${TZ:-Europe/Madrid}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    volumes:
+      - db_datos:/var/lib/mysql
+      # Solo se ejecutan la primera vez (cuando el volumen está vacío):
+      # crean las tablas y cargan los datos de prueba
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build: ./app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+      DB_HOST: db
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      APP_URL: ${APP_URL:-}
+      RESPONSABLE_POR_DEFECTO: ${RESPONSABLE_POR_DEFECTO:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    ports:
+      - "${APP_PORT:-8080}:3000"
+
+  # Buzón de pruebas: captura todos los correos y los muestra en http://localhost:8025
+  # sin enviarlos a nadie. Solo arranca si COMPOSE_PROFILES=pruebas en el .env
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["pruebas"]
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  db_datos:

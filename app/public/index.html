@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>Incidencias · IES Camp de Morvedre</title>
+  <link rel="icon" type="image/png" href="/img/logo-reducido.png">
+  <link rel="preload" href="/fuentes/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+
+<!-- ============ ACCESO ============ -->
+<main id="vista-acceso" class="acceso" hidden>
+  <div class="acceso__marca" aria-hidden="true"></div>
+  <form id="form-acceso" class="acceso__caja" autocomplete="off" novalidate>
+    <img class="acceso__logo" src="/img/logo-completo.png" alt="CAMP / IES Camp de Morvedre" width="900" height="322">
+    <h1 class="acceso__titulo">Incidencias</h1>
+    <label class="etiqueta" for="correo">Correo electrónico</label>
+    <div class="combo">
+      <input id="correo" name="correo" type="email" inputmode="email" autocapitalize="none" spellcheck="false"
+             placeholder="nombre@edu.gva.es" role="combobox" aria-autocomplete="list" aria-expanded="false"
+             aria-controls="sugerencias" autocomplete="off" required>
+      <ul id="sugerencias" class="combo__lista" role="listbox" hidden></ul>
+    </div>
+    <p id="error-acceso" class="error" role="alert" hidden></p>
+    <button class="boton boton--primario boton--ancho" type="submit">Entrar</button>
+  </form>
+</main>
+
+<!-- ============ APLICACIÓN ============ -->
+<div id="vista-app" hidden>
+  <header class="cabecera">
+    <a class="cabecera__logo" href="#/" aria-label="Inicio">
+      <img src="/img/logo-reducido.png" alt="CAMP" width="360" height="262">
+      <span>Incidencias</span>
+    </a>
+    <div class="cabecera__usuario">
+      <span id="usuario-nombre" class="cabecera__nombre"></span>
+      <button id="boton-salir" class="boton boton--texto" type="button">Salir</button>
+    </div>
+  </header>
+
+  <!-- Panel -->
+  <main id="vista-panel" class="contenedor" hidden>
+    <section class="portada">
+      <div>
+        <p class="portada__saludo" id="saludo"></p>
+        <h1 class="portada__titulo">¿Algo no funciona?</h1>
+      </div>
+      <button id="boton-nueva" class="boton boton--primario boton--grande" type="button">
+        <span class="boton__barra" aria-hidden="true"></span>Grabar incidencia
+      </button>
+    </section>
+
+    <div class="barra-listas">
+      <div id="pestanas" class="pestanas" role="tablist" hidden>
+        <button role="tab" type="button" data-lista="propias" aria-selected="true">Mis incidencias <span class="cuenta" id="cuenta-propias"></span></button>
+        <button role="tab" type="button" data-lista="recibidas" aria-selected="false">Recibidas <span class="cuenta" id="cuenta-recibidas"></span></button>
+      </div>
+      <label class="filtro">
+        <input type="checkbox" id="solo-pendientes" checked>
+        <span>Solo pendientes</span>
+      </label>
+    </div>
+
+    <div id="listas" class="listas" data-activa="propias">
+      <section class="lista" data-lista="propias" aria-labelledby="t-propias">
+        <h2 id="t-propias" class="lista__titulo">Mis incidencias</h2>
+        <ul id="lista-propias" class="tarjetas"></ul>
+      </section>
+      <section class="lista" data-lista="recibidas" aria-labelledby="t-recibidas" hidden>
+        <h2 id="t-recibidas" class="lista__titulo">Incidencias recibidas</h2>
+        <ul id="lista-recibidas" class="tarjetas"></ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Detalle -->
+  <main id="vista-detalle" class="contenedor contenedor--estrecho" hidden>
+    <a class="volver" href="#/">← Volver al listado</a>
+    <article id="detalle"></article>
+  </main>
+</div>
+
+<!-- ============ DIÁLOGOS ============ -->
+<dialog id="dlg-nueva" class="dialogo">
+  <form method="dialog" class="dialogo__form" novalidate>
+    <h2>Grabar incidencia</h2>
+    <label class="etiqueta" for="n-tipo">Tipo de incidencia</label>
+    <select id="n-tipo" required></select>
+    <label class="etiqueta" for="n-aula">Aula</label>
+    <select id="n-aula" required disabled><option value="">Elige antes el tipo</option></select>
+    <label class="etiqueta" for="n-desc">Descripción</label>
+    <textarea id="n-desc" rows="5" maxlength="4000" placeholder="Qué ocurre, en qué equipo, desde cuándo…" required></textarea>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogo__botones">
+      <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+      <button class="boton boton--primario" type="submit">Grabar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-info" class="dialogo">
+  <form method="dialog" class="dialogo__form" novalidate>
+    <h2>Añadir información</h2>
+    <label class="etiqueta" for="i-texto">Información</label>
+    <textarea id="i-texto" rows="5" maxlength="4000" required></textarea>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogo__botones">
+      <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+      <button class="boton boton--primario" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-rebotar" class="dialogo">
+  <form method="dialog" class="dialogo__form" novalidate>
+    <h2>Rebotar incidencia</h2>
+    <p class="ayuda">La incidencia pasará a estar asignada al usuario que elijas.</p>
+    <label class="etiqueta" for="r-destino">Rebotar a</label>
+    <select id="r-destino" required></select>
+    <label class="etiqueta" for="r-texto">Motivo <span class="opcional">(opcional)</span></label>
+    <textarea id="r-texto" rows="3" maxlength="4000"></textarea>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogo__botones">
+      <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+      <button class="boton boton--primario" type="submit">Rebotar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-cerrar" class="dialogo">
+  <form method="dialog" class="dialogo__form" novalidate>
+    <h2>Cerrar incidencia</h2>
+    <fieldset class="opciones">
+      <legend class="etiqueta">¿Cómo queda?</legend>
+      <label><input type="radio" name="c-estado" value="Resuelta"><span>Resuelta</span></label>
+      <label><input type="radio" name="c-estado" value="No resuelta"><span>No resuelta</span></label>
+    </fieldset>
+    <label class="etiqueta" for="c-texto">Información del cierre</label>
+    <textarea id="c-texto" rows="4" maxlength="4000" placeholder="Qué se ha hecho o por qué se cierra" required></textarea>
+    <p class="error" role="alert" hidden></p>
+    <div class="dialogo__botones">
+      <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+      <button class="boton boton--primario" type="submit">Cerrar incidencia</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

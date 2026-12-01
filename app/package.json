@@ -1,0 +1,16 @@
+{
+  "name": "incidencias-camp",
+  "version": "1.0.0",
+  "description": "Gestión de incidencias - IES Camp de Morvedre",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@fontsource/poppins": "^5.1.0",
+    "cookie-session": "^2.1.0",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5",
+    "nodemailer": "^6.9.16"
+  }
+}
